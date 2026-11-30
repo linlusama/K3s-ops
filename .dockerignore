@@ -1,0 +1,26 @@
+# Build inputs only. Runtime files and the Git object database stay on the host.
+**
+!backend/
+!backend/**
+backend/bin/
+backend/internal/webfs/web/*
+!backend/internal/webfs/web/.gitkeep
+!frontend/
+!frontend/**
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/.env*
+!deploy/
+!deploy/entrypoint.sh
+!config/
+config/*
+!config/environments.seed.example.yaml
+!config/servicecatalog.example.yaml
+**/*.log
+**/*.local.*
+**/.DS_Store
+**/__pycache__/
+**/*.pem
+**/*.key
+**/*kubeconfig*

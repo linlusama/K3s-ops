@@ -1,0 +1,31 @@
+# Only the existing static frontends that do not declare Nginx API routes.
+# GET is limited to public resources on these exact Service proxy identities.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: k3s-ops-frontend-static-assets
+  namespace: test-b
+rules:
+  - apiGroups: ['']
+    resources: [services/proxy]
+    resourceNames:
+      - http:shopapp-fe-pc:80
+      - http:shopapp-fe-admin:80
+      - http:learningcenter-fe-admin:80
+      - http:learningcenter-fe-web:3000
+      - http:sms-consult-fe:80
+    verbs: [get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: k3s-ops-frontend-static-assets
+  namespace: test-b
+subjects:
+  - kind: ServiceAccount
+    name: k3s-ops-readonly
+    namespace: k3s-ops
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: k3s-ops-frontend-static-assets

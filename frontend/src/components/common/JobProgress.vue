@@ -1,0 +1,10 @@
+<script setup lang="ts">
+import type { JobStage } from '../../api/types'
+import OpsIcon from './OpsIcon.vue'
+defineProps<{stages:JobStage[]}>()
+function tone(state:string){return state==='succeeded'?'done':state.startsWith('failed')?'failed':['executing','verifying','preflight','running'].includes(state)?'running':'waiting'}
+</script>
+<template><ol class="job-progress" aria-label="执行阶段"><li v-for="(stage,i) in stages" :key="stage.name+i" :class="tone(stage.state)"><span class="track"><i></i></span><strong><OpsIcon :name="tone(stage.state)==='done'?'check':tone(stage.state)==='running'?'loader':tone(stage.state)==='failed'?'circle':'clock'" :size="15" :class="{'is-spinning':tone(stage.state)==='running'}" />{{stage.name}}</strong><small>{{stage.detail || (tone(stage.state)==='done'?'已完成':tone(stage.state)==='running'?'正在执行':tone(stage.state)==='failed'?'执行失败':'待执行')}}</small></li></ol></template>
+<style scoped>
+.job-progress{display:flex;list-style:none;gap:13px;padding:0;margin:22px 0 0;flex-wrap:wrap}.job-progress li{flex:1;min-width:130px;--stage-color:var(--unknown)}.job-progress .done{--stage-color:var(--ok)}.job-progress .running{--stage-color:var(--warn)}.job-progress .failed{--stage-color:var(--danger)}.track{height:3px;display:block;border-radius:4px;background:var(--surface-hover);overflow:hidden;margin-bottom:12px}.track i{display:block;height:100%;background:var(--stage-color);border-radius:4px}.waiting .track i{width:0}.running .track i{width:100%;position:relative}.running .track i:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,var(--shimmer-highlight),transparent);transform:translateX(-100%);animation:progress-glow 1.8s ease-in-out infinite}.job-progress strong{display:flex;align-items:center;gap:6px;color:var(--stage-color);font-size:13px;font-weight:600}.waiting strong{color:var(--text-2)}.job-progress small{display:block;font-size:12px;color:var(--text-2);margin-top:6px;overflow-wrap:anywhere;line-height:1.8}@keyframes progress-glow{to{transform:translateX(100%)}}@media(max-width:700px){.job-progress{gap:18px}.job-progress li{flex-basis:40%}}
+</style>

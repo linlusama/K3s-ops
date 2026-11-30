@@ -1,0 +1,12 @@
+# 示例：复制为 environments.seed.yaml 后按需修改
+clusterId: k3s-main
+environments:
+  - id: default
+    name: 默认环境
+    kind: business
+    namespaces: [default]
+  - id: system
+    name: 系统域
+    kind: system
+    namespaces: [kube-system, kube-public, kube-node-lease]
+    description: K3s 内置组件

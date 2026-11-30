@@ -1,0 +1,21 @@
+services:
+  ops:
+    image: k3s-ops:local
+    build: .
+    env_file: .env
+    environment:
+      K3SOPS_ADDR: ":8080"
+    ports:
+      - "${K3SOPS_BIND_ADDRESS:-127.0.0.1}:${K3SOPS_PORT:-8080}:8080"
+    volumes:
+      - ops-config:/config
+      - ops-data:/data
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+volumes:
+  ops-config:
+  ops-data:

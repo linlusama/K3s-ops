@@ -1,0 +1,15 @@
+# 登录账号示例。复制为 accounts.yaml 并填入 bcrypt 哈希（密码明文绝不入库）。
+# 生成哈希：cd backend && go run ./cmd/passwd   （支持 -username -role admin|operator|viewer）
+users:
+  - username: admin
+    displayName: 管理员
+    passwordHash: "$2a$10$REPLACE_WITH_BCRYPT_HASH"
+    role: admin
+  - username: ops
+    displayName: 发布操作员
+    passwordHash: "$2a$10$REPLACE_WITH_BCRYPT_HASH"
+    role: operator
+  - username: guest
+    displayName: 观察者
+    passwordHash: "$2a$10$REPLACE_WITH_BCRYPT_HASH"
+    role: viewer

@@ -1,34 +1,44 @@
-# If you prefer the allow list template instead of the deny list, see community template:
-# https://github.com/github/gitignore/blob/main/community/Golang/Go.AllowList.gitignore
-#
-# Binaries for programs and plugins
+# ---- 构建产物 ----
+backend/bin/
+backend/internal/webfs/web/*
+!backend/internal/webfs/web/.gitkeep
+dist/
 *.exe
-*.exe~
-*.dll
-*.so
-*.dylib
 
-# Test binary, built with `go test -c`
-*.test
-
-# Code coverage profiles and other test artifacts
-*.out
-coverage.html
-coverage.txt
-coverage.xml
-*.coverprofile
-profile.cov
-
-# Dependency directories (remove the comment below to include it)
-# vendor/
-
-# Go workspace file
-go.work
-go.work.sum
-
-# env file
+# ---- 本地环境/密钥（不入库）----
+/config/*.yaml
+/config/*.yml
+!/config/*.example.yaml
+/.local/
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.local.yaml
+*.local.yml
+kubeconfig*
+*.kubeconfig
 
-# Editor/IDE
-# .idea/
-# .vscode/
+# ---- 前端 ----
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# ---- Go ----
+*.test
+*.out
+
+# ---- 编辑器/系统 ----
+.idea/
+.vscode/
+.DS_Store
+
+# ---- 日志 ----
+*.log
+
+# ---- 会话产物 ----
+.playwright-cli/
+output/
+config/data/

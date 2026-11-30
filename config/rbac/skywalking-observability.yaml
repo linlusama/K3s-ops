@@ -1,0 +1,26 @@
+# OAP GraphQL is reached through the API server; no additional public OAP port.
+# POST maps to the "create" verb on this exact service proxy name.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: k3s-ops-skywalking-query
+  namespace: dev
+rules:
+  - apiGroups: [""]
+    resources: ["services/proxy"]
+    resourceNames: ["http:skywalking-oap:12800"]
+    verbs: ["create"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: k3s-ops-skywalking-query
+  namespace: dev
+subjects:
+  - kind: ServiceAccount
+    name: k3s-ops-readonly
+    namespace: k3s-ops
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: k3s-ops-skywalking-query

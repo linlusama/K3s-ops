@@ -1,0 +1,96 @@
+# Delete only Pods; the platform additionally checks failure state, ownership, UID and user data scope.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: k3s-ops-failed-pods
+  namespace: dev
+rules:
+  - apiGroups: ['']
+    resources: [pods]
+    verbs: [delete]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: k3s-ops-failed-pods
+  namespace: dev
+subjects:
+  - kind: ServiceAccount
+    name: k3s-ops-readonly
+    namespace: k3s-ops
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: k3s-ops-failed-pods
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: k3s-ops-failed-pods
+  namespace: test-b
+rules:
+  - apiGroups: ['']
+    resources: [pods]
+    verbs: [delete]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: k3s-ops-failed-pods
+  namespace: test-b
+subjects:
+  - kind: ServiceAccount
+    name: k3s-ops-readonly
+    namespace: k3s-ops
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: k3s-ops-failed-pods
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: k3s-ops-failed-pods
+  namespace: test-a
+rules:
+  - apiGroups: ['']
+    resources: [pods]
+    verbs: [delete]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: k3s-ops-failed-pods
+  namespace: test-a
+subjects:
+  - kind: ServiceAccount
+    name: k3s-ops-readonly
+    namespace: k3s-ops
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: k3s-ops-failed-pods
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: k3s-ops-failed-pods
+  namespace: default
+rules:
+  - apiGroups: ['']
+    resources: [pods]
+    verbs: [delete]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: k3s-ops-failed-pods
+  namespace: default
+subjects:
+  - kind: ServiceAccount
+    name: k3s-ops-readonly
+    namespace: k3s-ops
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: k3s-ops-failed-pods

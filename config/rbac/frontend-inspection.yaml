@@ -1,0 +1,96 @@
+# The platform exposes only fixed nginx -T inspection for an authorized workload.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: k3s-ops-frontend-inspection
+  namespace: dev
+rules:
+  - apiGroups: ['']
+    resources: [pods/exec]
+    verbs: [create]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: k3s-ops-frontend-inspection
+  namespace: dev
+subjects:
+  - kind: ServiceAccount
+    name: k3s-ops-readonly
+    namespace: k3s-ops
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: k3s-ops-frontend-inspection
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: k3s-ops-frontend-inspection
+  namespace: test-b
+rules:
+  - apiGroups: ['']
+    resources: [pods/exec]
+    verbs: [create]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: k3s-ops-frontend-inspection
+  namespace: test-b
+subjects:
+  - kind: ServiceAccount
+    name: k3s-ops-readonly
+    namespace: k3s-ops
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: k3s-ops-frontend-inspection
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: k3s-ops-frontend-inspection
+  namespace: test-a
+rules:
+  - apiGroups: ['']
+    resources: [pods/exec]
+    verbs: [create]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: k3s-ops-frontend-inspection
+  namespace: test-a
+subjects:
+  - kind: ServiceAccount
+    name: k3s-ops-readonly
+    namespace: k3s-ops
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: k3s-ops-frontend-inspection
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: k3s-ops-frontend-inspection
+  namespace: default
+rules:
+  - apiGroups: ['']
+    resources: [pods/exec]
+    verbs: [create]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: k3s-ops-frontend-inspection
+  namespace: default
+subjects:
+  - kind: ServiceAccount
+    name: k3s-ops-readonly
+    namespace: k3s-ops
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: k3s-ops-frontend-inspection

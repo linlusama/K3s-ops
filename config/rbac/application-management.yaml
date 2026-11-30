@@ -1,0 +1,109 @@
+# Application removal: limited to registered business namespaces.
+# No deletion permissions for data, configuration, Secrets or namespaces.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: k3s-ops-applications-lifecycle
+  namespace: dev
+rules:
+  - apiGroups: [apps]
+    resources: [deployments, statefulsets]
+    verbs: [delete]
+  - apiGroups: [apps]
+    resources: [deployments]
+    verbs: [create]
+  - apiGroups: ['']
+    resources: [services]
+    verbs: [create, update, delete]
+  - apiGroups: [networking.k8s.io]
+    resources: [ingresses]
+    verbs: [create, delete]
+  - apiGroups: [batch]
+    resources: [jobs, cronjobs]
+    verbs: [get, list]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: k3s-ops-applications-lifecycle
+  namespace: dev
+subjects:
+  - kind: ServiceAccount
+    name: k3s-ops-readonly
+    namespace: k3s-ops
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: k3s-ops-applications-lifecycle
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: k3s-ops-applications-lifecycle
+  namespace: test-b
+rules:
+  - apiGroups: [apps]
+    resources: [deployments, statefulsets]
+    verbs: [delete]
+  - apiGroups: [apps]
+    resources: [deployments]
+    verbs: [create]
+  - apiGroups: ['']
+    resources: [services]
+    verbs: [create, update, delete]
+  - apiGroups: [networking.k8s.io]
+    resources: [ingresses]
+    verbs: [create, delete]
+  - apiGroups: [batch]
+    resources: [jobs, cronjobs]
+    verbs: [get, list]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: k3s-ops-applications-lifecycle
+  namespace: test-b
+subjects:
+  - kind: ServiceAccount
+    name: k3s-ops-readonly
+    namespace: k3s-ops
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: k3s-ops-applications-lifecycle
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: k3s-ops-applications-lifecycle
+  namespace: test-a
+rules:
+  - apiGroups: [apps]
+    resources: [deployments, statefulsets]
+    verbs: [delete]
+  - apiGroups: [apps]
+    resources: [deployments]
+    verbs: [create]
+  - apiGroups: ['']
+    resources: [services]
+    verbs: [create, update, delete]
+  - apiGroups: [networking.k8s.io]
+    resources: [ingresses]
+    verbs: [create, delete]
+  - apiGroups: [batch]
+    resources: [jobs, cronjobs]
+    verbs: [get, list]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: k3s-ops-applications-lifecycle
+  namespace: test-a
+subjects:
+  - kind: ServiceAccount
+    name: k3s-ops-readonly
+    namespace: k3s-ops
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: k3s-ops-applications-lifecycle

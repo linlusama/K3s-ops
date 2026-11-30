@@ -1,0 +1,52 @@
+# Resource editing preflight reads only quota/LimitRange metadata. Workload
+# writes continue to use the existing per-namespace environment writer.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: k3s-ops-resource-preflight-reader
+rules:
+- apiGroups: [""]
+  resources: [resourcequotas, limitranges]
+  verbs: [get, list]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: k3s-ops-resource-preflight-reader
+  namespace: dev
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: k3s-ops-resource-preflight-reader
+subjects:
+- kind: ServiceAccount
+  name: k3s-ops-readonly
+  namespace: k3s-ops
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: k3s-ops-resource-preflight-reader
+  namespace: test-a
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: k3s-ops-resource-preflight-reader
+subjects:
+- kind: ServiceAccount
+  name: k3s-ops-readonly
+  namespace: k3s-ops
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: k3s-ops-resource-preflight-reader
+  namespace: test-b
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: k3s-ops-resource-preflight-reader
+subjects:
+- kind: ServiceAccount
+  name: k3s-ops-readonly
+  namespace: k3s-ops

@@ -1,0 +1,18 @@
+<script setup lang="ts">
+import {computed} from 'vue'
+import type {TrackedRelease} from '../../stores/releases'
+import {releaseLabel,releaseStages} from '../../stores/releases'
+import {useAuthStore} from '../../stores/auth'
+import {fmtDateTime} from '../../utils/format'
+import {useRouter} from 'vue-router'
+import JobProgress from './JobProgress.vue'
+import StatusDot from './StatusDot.vue'
+import JenkinsConsole from './JenkinsConsole.vue'
+import OpsIcon from './OpsIcon.vue'
+const props=defineProps<{record:TrackedRelease}>(),auth=useAuthStore(),router=useRouter()
+const parameters=computed(()=>Object.entries(props.record.parameters||{}).filter(([key])=>!['GIT_BRANCH','BRANCH','SECONDARY_BRANCH'].includes(key)))
+</script>
+<template><section class="release-run-details" aria-label="发布执行详情"><div class="run-heading"><StatusDot :severity="record.status.phase==='success'?'ok':record.status.phase==='failure'?'danger':'warning'" :label="releaseLabel(record.status.phase,!!record.mode)"/><button v-if="auth.can('release-records.write')&&auth.can('page.operations')" class="btn" @click="router.push({path:'/operations',query:{tab:'records',fromRelease:record.id}})"><OpsIcon name="edit" :size="13"/>登记发布单</button></div><dl><dt>发布项目</dt><dd>{{record.app}} · {{record.namespace||'任务指定环境'}}</dd><dt v-if="record.workloadImage">目标镜像</dt><dd v-if="record.workloadImage" class="mono">{{record.workloadImage}}</dd><template v-else><dt>代码分支</dt><dd class="mono">{{record.branch||record.parameters?.GIT_BRANCH||record.parameters?.BRANCH||'历史构建未保留分支信息'}}</dd></template><dt>发起人</dt><dd>{{record.actor||'未记录'}}</dd><dt>发起时间</dt><dd>{{fmtDateTime(record.createdAt)}}</dd><dt>发布方式</dt><dd v-if="record.workloadImage">Kubernetes 镜像发布</dd><dd v-else class="mono">{{record.executionJob||record.job}} · #{{record.number||'待分配'}}</dd><dt>发布说明</dt><dd>{{record.reason||'未填写'}}</dd><dt v-if="record.targetLabel">目标版本</dt><dd v-if="record.targetLabel">{{record.targetLabel}}</dd><template v-for="[name,value] in parameters" :key="name"><dt>{{name}}</dt><dd class="mono">{{value||'未填写'}}</dd></template></dl><JobProgress :stages="releaseStages(record)"/><p class="run-result">{{record.status.detail}}</p><div v-for="t in record.before||[]" :key="t.namespace+t.name" class="image-result"><strong>{{t.namespace}} / {{t.name}}</strong><p>发布前 <code>{{t.image||'未保留'}}</code></p><p v-for="a in record.after?.filter(a=>a.namespace===t.namespace&&a.name===t.name)" :key="a.image">核对结果 <code>{{a.image}}</code> · {{a.ready?'副本已就绪':'尚未全部就绪'}}</p><p v-if="record.targetDigest">目标摘要 <code>{{record.targetDigest}}</code></p></div><JenkinsConsole v-if="!record.workloadImage&&auth.can('jenkins.read')" :source="'/api/v1/clusters/k3s-main/jenkins/releases/'+encodeURIComponent(record.id)+'/console'" :active="['queued','building','unknown','cancelling'].includes(record.status.phase)" :href="record.jenkinsUrl?record.jenkinsUrl+'console':''"/></section></template>
+<style scoped>
+.run-heading{display:flex;align-items:center;gap:14px;justify-content:space-between;margin:4px 0 20px;flex-wrap:wrap}.run-heading .btn{font-size:11px;min-height:32px}.release-run-details dl{display:grid;grid-template-columns:94px minmax(0,1fr);gap:13px 17px;font-size:12px;line-height:1.8;margin:0 0 23px}.release-run-details dt{color:var(--text-2)}.release-run-details dd{margin:0;overflow-wrap:anywhere}.run-result{color:var(--text-2);font-size:12px;line-height:1.8;margin:15px 0}.image-result{border-top:1px solid var(--border);padding-top:15px;margin-top:18px;font-size:11px;line-height:1.9;overflow-wrap:anywhere}.image-result strong{font-size:12px}.image-result p{color:var(--text-2)}.image-result code{font-size:10px;word-break:break-all}
+</style>
